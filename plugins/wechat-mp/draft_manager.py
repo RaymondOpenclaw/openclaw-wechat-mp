@@ -82,9 +82,7 @@ class HTMLSanitizer:
 
         # 3. 移除 class 和 id 属性
         result = re.sub(r'\sclass=["\'][^"\']*["\']', '', result, flags=re.IGNORECASE)
-        result = re.sub(r"\sclass=["\'][^"\']*["\']", '', result, flags=re.IGNORECASE)
         result = re.sub(r'\sid=["\'][^"\']*["\']', '', result, flags=re.IGNORECASE)
-        result = re.sub(r"\sid=["\'][^"\']*["\']", '', result, flags=re.IGNORECASE)
 
         # 4. 清理危险样式
         for pattern in cls.DANGEROUS_STYLES:
