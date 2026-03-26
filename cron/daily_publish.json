@@ -1,0 +1,54 @@
+{
+  "name": "daily_publish",
+  "version": "1.0.0",
+  "description": "每日定时自动发布微信文章",
+  "enabled": false,
+  "schedule": {
+    "type": "cron",
+    "expression": "0 8 * * *",
+    "timezone": "Asia/Shanghai",
+    "description": "每天早上 8:00 自动执行"
+  },
+  "skill": "publisher",
+  "parameters": {
+    "mode": "auto",
+    "content_type": "auto",
+    "tone": "professional",
+    "length": "medium",
+    "cover_source": "generate",
+    "include_images": true,
+    "draft_only": true
+  },
+  "auto_topics": {
+    "source": "mixed",
+    "sources": [
+      "hot_news",
+      "industry_trends",
+      "user_questions",
+      "content_calendar"
+    ],
+    "fallback_topic": "今日思考：技术与生活"
+  },
+  "notifications": {
+    "on_success": {
+      "enabled": true,
+      "message": "微信文章已自动发布到草稿箱"
+    },
+    "on_failure": {
+      "enabled": true,
+      "retry": {
+        "max_attempts": 3,
+        "delay_minutes": 5
+      },
+      "alert": {
+        "enabled": true,
+        "channels": ["console"]
+      }
+    }
+  },
+  "logging": {
+    "level": "info",
+    "save_article": true,
+    "article_save_path": "~/.openclaw/logs/publisher/articles"
+  }
+}

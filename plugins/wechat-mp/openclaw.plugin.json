@@ -1,0 +1,183 @@
+{
+  "name": "wechat-mp",
+  "version": "1.0.0",
+  "description": "微信公众平台原生插件，支持草稿箱发文、Token自动刷新、防盗链图片转存",
+  "author": "OpenClaw",
+  "type": "python-plugin",
+  "entry": {
+    "python": {
+      "module": "publish_manager",
+      "class": "PublishManager"
+    }
+  },
+  "config": {
+    "schema": {
+      "secrets_path": {
+        "type": "string",
+        "default": "~/.openclaw/secrets.json",
+        "description": "微信密钥配置文件路径"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "wechat_get_token",
+      "description": "获取微信 Access Token（自动缓存与刷新）",
+      "handler": "token_manager.get_access_token",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "force_refresh": {
+            "type": "boolean",
+            "default": false,
+            "description": "强制刷新 Token"
+          }
+        }
+      },
+      "returns": {
+        "type": "string",
+        "description": "Access Token"
+      }
+    },
+    {
+      "name": "wechat_upload_cover",
+      "description": "上传封面图片（永久素材），返回 media_id",
+      "handler": "material_manager.get_material_manager.upload_cover_image",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "本地封面图片路径"
+          }
+        },
+        "required": ["file_path"]
+      },
+      "returns": {
+        "type": "string",
+        "description": "永久素材 media_id"
+      }
+    },
+    {
+      "name": "wechat_upload_content_image",
+      "description": "上传正文图片（防盗链转存），返回微信官方 URL",
+      "handler": "material_manager.get_material_manager.upload_content_image_from_url",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "原始图片 URL"
+          }
+        },
+        "required": ["url"]
+      },
+      "returns": {
+        "type": "string",
+        "description": "微信 mmbiz URL"
+      }
+    },
+    {
+      "name": "wechat_sanitize_html",
+      "description": "清洗 HTML 内容，移除微信不支持的标签和样式",
+      "handler": "draft_manager.HTMLSanitizer.sanitize",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "html": {
+            "type": "string",
+            "description": "原始 HTML 内容"
+          }
+        },
+        "required": ["html"]
+      },
+      "returns": {
+        "type": "string",
+        "description": "清洗后的 HTML"
+      }
+    },
+    {
+      "name": "wechat_create_draft",
+      "description": "创建微信草稿箱文章",
+      "handler": "draft_manager.get_draft_manager.create_draft",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "article": {
+            "type": "object",
+            "properties": {
+              "title": {"type": "string", "description": "文章标题"},
+              "content": {"type": "string", "description": "正文 HTML"},
+              "thumb_media_id": {"type": "string", "description": "封面图 media_id"},
+              "author": {"type": "string", "description": "作者名"},
+              "digest": {"type": "string", "description": "摘要"},
+              "show_cover_pic": {"type": "integer", "default": 0},
+              "content_source_url": {"type": "string", "description": "原文链接"},
+              "need_open_comment": {"type": "integer", "default": 1},
+              "only_fans_can_comment": {"type": "integer", "default": 0}
+            },
+            "required": ["title", "content", "thumb_media_id"]
+          }
+        },
+        "required": ["article"]
+      },
+      "returns": {
+        "type": "string",
+        "description": "草稿 media_id"
+      }
+    },
+    {
+      "name": "wechat_publish",
+      "description": "一键发布文章到微信草稿箱（完整流程）",
+      "handler": "publish_manager.get_publish_manager.publish",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "object",
+            "properties": {
+              "title": {"type": "string", "description": "文章标题"},
+              "content": {"type": "string", "description": "正文 HTML"},
+              "cover_image_path": {"type": "string", "description": "封面图片本地路径"},
+              "author": {"type": "string", "default": ""},
+              "digest": {"type": "string", "default": ""},
+              "content_source_url": {"type": "string", "default": ""},
+              "show_cover_pic": {"type": "boolean", "default": true},
+              "need_open_comment": {"type": "boolean", "default": true},
+              "only_fans_can_comment": {"type": "boolean", "default": false}
+            },
+            "required": ["title", "content", "cover_image_path"]
+          }
+        },
+        "required": ["task"]
+      },
+      "returns": {
+        "type": "object",
+        "description": "发布结果 {success, media_id, message, details}"
+      }
+    },
+    {
+      "name": "wechat_quick_publish",
+      "description": "快速发布文章（简化参数版）",
+      "handler": "publish_manager.get_publish_manager.quick_publish",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "title": {"type": "string", "description": "文章标题"},
+          "content": {"type": "string", "description": "正文 HTML"},
+          "cover_image_path": {"type": "string", "description": "封面图片本地路径"},
+          "author": {"type": "string", "default": ""},
+          "digest": {"type": "string", "default": ""}
+        },
+        "required": ["title", "content", "cover_image_path"]
+      },
+      "returns": {
+        "type": "object",
+        "description": "发布结果 {success, media_id, message, details}"
+      }
+    }
+  ],
+  "dependencies": {
+    "python": ["requests>=2.28.0"]
+  }
+}

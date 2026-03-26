@@ -1,0 +1,120 @@
+{
+  "name": "publisher",
+  "version": "1.0.0",
+  "description": "微信公众号文章自动发布技能，支持一键生成、排版、配图并推送到草稿箱",
+  "author": "OpenClaw",
+  "triggers": {
+    "commands": [
+      "/publish",
+      "/wechat-publish",
+      "/发文"
+    ],
+    "intents": [
+      "发布文章到公众号",
+      "创建微信草稿",
+      "wechat publish article",
+      "post to wechat",
+      "微信公众号发文",
+      "自动生成文章并发布"
+    ],
+    "patterns": [
+      "发布.*文章.*公众号",
+      "写.*文章.*发布",
+      "生成.*内容.*微信",
+      "post.*article.*wechat"
+    ]
+  },
+  "dependencies": {
+    "plugins": ["wechat-mp"]
+  },
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "description": "文章标题"
+      },
+      "topic": {
+        "type": "string",
+        "description": "文章主题/关键词（如未提供标题，将基于主题生成）"
+      },
+      "content_type": {
+        "type": "string",
+        "enum": ["auto", "original", "compilation", "tutorial", "news"],
+        "default": "auto",
+        "description": "内容类型：自动/原创/编译/教程/资讯"
+      },
+      "tone": {
+        "type": "string",
+        "enum": ["professional", "casual", "humorous", "inspirational", "neutral"],
+        "default": "professional",
+        "description": "文章风格：专业/轻松/幽默/励志/中性"
+      },
+      "length": {
+        "type": "string",
+        "enum": ["short", "medium", "long"],
+        "default": "medium",
+        "description": "文章长度：短(800字)/中(1500字)/长(2500字)"
+      },
+      "cover_source": {
+        "type": "string",
+        "enum": ["generate", "user_provided", "auto_select"],
+        "default": "generate",
+        "description": "封面图片来源：AI生成/用户提供/自动选择"
+      },
+      "cover_path": {
+        "type": "string",
+        "description": "用户提供的封面图片路径"
+      },
+      "include_images": {
+        "type": "boolean",
+        "default": true,
+        "description": "是否在正文中插入配图"
+      },
+      "author": {
+        "type": "string",
+        "description": "文章作者名"
+      },
+      "draft_only": {
+        "type": "boolean",
+        "default": true,
+        "description": "仅保存到草稿箱（不直接群发）"
+      }
+    }
+  },
+  "workflow": {
+    "steps": [
+      {
+        "id": "1_plan",
+        "name": "内容规划",
+        "description": "分析主题，确定文章大纲和结构"
+      },
+      {
+        "id": "2_generate",
+        "name": "正文生成",
+        "description": "基于大纲撰写完整文章内容"
+      },
+      {
+        "id": "3_style",
+        "name": "排版优化",
+        "description": "应用微信公众号友好的排版样式"
+      },
+      {
+        "id": "4_images",
+        "name": "配图处理",
+        "description": "生成/获取封面图，处理正文插图"
+      },
+      {
+        "id": "5_publish",
+        "name": "推送到草稿箱",
+        "description": "调用 wechat-mp 插件发布文章"
+      }
+    ]
+  },
+  "error_handling": {
+    "retry_on_token_expired": true,
+    "max_retries": 3,
+    "fallback_action": "notify_user_and_save_locally"
+  },
+  "system_prompt_ref": "./system_prompt_writer.md"
+}
